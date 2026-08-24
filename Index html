@@ -1,0 +1,402 @@
+{
+  "name": "StudentCalc Hub",
+  "short_name": "StudentCalc",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    }
+  ]
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<title>StudentCalc Hub</title>
+
+<!-- PWA Manifest Link -->
+<link rel="manifest" href="manifest.json">
+
+<style>
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f3f4f6;
+    color:#111827;
+}
+
+header{
+    background:#111827;
+    color:white;
+    padding:22px 16px;
+    text-align:center;
+}
+
+header h1{
+    font-size:28px;
+}
+
+header p{
+    margin-top:7px;
+    color:#d1d5db;
+}
+
+.container{
+    width:min(1000px,94%);
+    margin:20px auto;
+}
+
+.tools{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px;
+    margin-bottom:20px;
+}
+
+.tool-btn{
+    border:0;
+    background:white;
+    padding:16px 10px;
+    border-radius:14px;
+    cursor:pointer;
+    font-size:15px;
+    box-shadow:0 3px 10px rgba(0,0,0,.08);
+}
+
+.tool-btn:hover{
+    transform:translateY(-2px);
+}
+
+.card{
+    background:white;
+    border-radius:18px;
+    padding:22px;
+    box-shadow:0 4px 15px rgba(0,0,0,.08);
+    margin-bottom:20px;
+}
+
+.card h2{
+    margin-bottom:8px;
+}
+
+.card p{
+    color:#6b7280;
+    margin-bottom:18px;
+}
+
+input{
+    width:100%;
+    padding:13px;
+    border:1px solid #d1d5db;
+    border-radius:10px;
+    margin:7px 0 12px;
+    font-size:16px;
+}
+
+button.calculate{
+    width:100%;
+    padding:13px;
+    background:#111827;
+    color:white;
+    border:0;
+    border-radius:10px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.result{
+    margin-top:15px;
+    padding:15px;
+    background:#f3f4f6;
+    border-radius:10px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+.hidden{
+    display:none;
+}
+
+footer{
+    text-align:center;
+    padding:25px;
+    color:#6b7280;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>📚 StudentCalc Hub</h1>
+    <p>Smart tools for students</p>
+</header>
+
+<div class="container">
+
+    <div class="tools">
+        <button class="tool-btn" onclick="showTool('percentage')">📊 Percentage</button>
+        <button class="tool-btn" onclick="showTool('marks')">📝 Marks %</button>
+        <button class="tool-btn" onclick="showTool('cgpa')">🎓 CGPA</button>
+        <button class="tool-btn" onclick="showTool('study')">⏱️ Study Hours</button>
+        <button class="tool-btn" onclick="showTool('countdown')">📅 Exam Countdown</button>
+        <button class="tool-btn" onclick="showTool('mock')">🎯 Mock Score</button>
+    </div>
+
+    <!-- Percentage -->
+    <section id="percentage" class="card">
+        <h2>📊 Percentage Calculator</h2>
+        <p>Find percentage from obtained and total marks.</p>
+
+        <label>Obtained Marks</label>
+        <input type="number" id="obtained" placeholder="Example: 420">
+
+        <label>Total Marks</label>
+        <input type="number" id="total" placeholder="Example: 500">
+
+        <button class="calculate" onclick="percentage()">Calculate</button>
+
+        <div id="percentageResult" class="result hidden"></div>
+    </section>
+
+    <!-- Marks -->
+    <section id="marks" class="card hidden">
+        <h2>📝 Marks Percentage</h2>
+        <p>Add marks of up to 6 subjects.</p>
+
+        <input type="number" class="subject" placeholder="Subject 1">
+        <input type="number" class="subject" placeholder="Subject 2">
+        <input type="number" class="subject" placeholder="Subject 3">
+        <input type="number" class="subject" placeholder="Subject 4">
+        <input type="number" class="subject" placeholder="Subject 5">
+        <input type="number" class="subject" placeholder="Subject 6">
+
+        <button class="calculate" onclick="marksPercentage()">Calculate</button>
+
+        <div id="marksResult" class="result hidden"></div>
+    </section>
+
+    <!-- CGPA -->
+    <section id="cgpa" class="card hidden">
+        <h2>🎓 CGPA to Percentage</h2>
+        <p>Enter your CGPA.</p>
+
+        <input type="number" id="cgpaValue" step="0.01" placeholder="Example: 8.5">
+
+        <button class="calculate" onclick="cgpa()">Convert</button>
+
+        <div id="cgpaResult" class="result hidden"></div>
+    </section>
+
+    <!-- Study -->
+    <section id="study" class="card hidden">
+        <h2>⏱️ Study Hours Calculator</h2>
+        <p>Calculate your weekly and monthly study time.</p>
+
+        <label>Study hours per day</label>
+        <input type="number" id="dailyStudy" step="0.1" placeholder="Example: 6">
+
+        <button class="calculate" onclick="studyHours()">Calculate</button>
+
+        <div id="studyResult" class="result hidden"></div>
+    </section>
+
+    <!-- Countdown -->
+    <section id="countdown" class="card hidden">
+        <h2>📅 Exam Countdown</h2>
+        <p>Select your exam date.</p>
+
+        <input type="date" id="examDate">
+
+        <button class="calculate" onclick="examCountdown()">Calculate</button>
+
+        <div id="countdownResult" class="result hidden"></div>
+    </section>
+
+    <!-- Mock -->
+    <section id="mock" class="card hidden">
+        <h2>🎯 Mock Test Score</h2>
+        <p>Calculate your score from correct and wrong answers.</p>
+
+        <label>Correct Answers</label>
+        <input type="number" id="correct" placeholder="Example: 70">
+
+        <label>Wrong Answers</label>
+        <input type="number" id="wrong" placeholder="Example: 20">
+
+        <label>Marks per Correct Answer</label>
+        <input type="number" id="correctMarks" step="0.01" value="1">
+
+        <label>Negative Marks per Wrong Answer</label>
+        <input type="number" id="negativeMarks" step="0.01" value="0.25">
+
+        <button class="calculate" onclick="mockScore()">Calculate</button>
+
+        <div id="mockResult" class="result hidden"></div>
+    </section>
+
+</div>
+
+<footer>
+    © 2026 StudentCalc Hub
+</footer>
+
+<script>
+// Service Worker Registration for PWA
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+            .then(reg => console.log('Service Worker registered!'))
+            .catch(err => console.log('Service Worker registration failed', err));
+    });
+}
+
+function showTool(id){
+    const sections=document.querySelectorAll("section");
+    sections.forEach(section=>{
+        section.classList.add("hidden");
+    });
+    document.getElementById(id).classList.remove("hidden");
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+}
+
+// Percentage
+function percentage(){
+    let obtained=parseFloat(document.getElementById("obtained").value);
+    let total=parseFloat(document.getElementById("total").value);
+    let result=document.getElementById("percentageResult");
+
+    if(isNaN(obtained)||isNaN(total)||total<=0){
+        result.innerHTML="⚠️ Please enter valid marks.";
+        result.classList.remove("hidden");
+        return;
+    }
+    let percent=(obtained/total)*100;
+    result.innerHTML="Your Percentage: <strong>"+percent.toFixed(2)+"%</strong>";
+    result.classList.remove("hidden");
+}
+
+// Marks percentage
+function marksPercentage(){
+    let subjects=document.querySelectorAll(".subject");
+    let obtained=0;
+    let count=0;
+
+    subjects.forEach(input=>{
+        let value=parseFloat(input.value);
+        if(!isNaN(value)){
+            obtained+=value;
+            count++;
+        }
+    });
+
+    let result=document.getElementById("marksResult");
+    if(count===0){
+        result.innerHTML="⚠️ Enter at least one subject.";
+        result.classList.remove("hidden");
+        return;
+    }
+
+    let total=count*100;
+    let percent=(obtained/total)*100;
+    result.innerHTML="Total Marks: "+obtained+"<br>Percentage: <strong>"+percent.toFixed(2)+"%</strong>";
+    result.classList.remove("hidden");
+}
+
+// CGPA
+function cgpa(){
+    let value=parseFloat(document.getElementById("cgpaValue").value);
+    let result=document.getElementById("cgpaResult");
+
+    if(isNaN(value)||value<0||value>10){
+        result.innerHTML="⚠️ Enter a CGPA between 0 and 10.";
+        result.classList.remove("hidden");
+        return;
+    }
+    let percent=value*9.5;
+    result.innerHTML="Approx. Percentage: <strong>"+percent.toFixed(2)+"%</strong>";
+    result.classList.remove("hidden");
+}
+
+// Study hours
+function studyHours(){
+    let daily=parseFloat(document.getElementById("dailyStudy").value);
+    let result=document.getElementById("studyResult");
+
+    if(isNaN(daily)||daily<0){
+        result.innerHTML="⚠️ Enter valid study hours.";
+        result.classList.remove("hidden");
+        return;
+    }
+    let weekly=daily*7;
+    let monthly=daily*30;
+    result.innerHTML="Weekly Study: <strong>"+weekly.toFixed(1)+" hours</strong><br><br>30-Day Study: <strong>"+monthly.toFixed(1)+" hours</strong>";
+    result.classList.remove("hidden");
+}
+
+// Exam countdown
+function examCountdown(){
+    let dateValue=document.getElementById("examDate").value;
+    let result=document.getElementById("countdownResult");
+
+    if(!dateValue){
+        result.innerHTML="⚠️ Select an exam date.";
+        result.classList.remove("hidden");
+        return;
+    }
+
+    let exam=new Date(dateValue+"T00:00:00");
+    let now=new Date();
+    let difference=exam-now;
+    let days=Math.ceil(difference/(1000*60*60*24));
+
+    if(days<0){
+        result.innerHTML="❌ This exam date has already passed.";
+    }else if(days===0){
+        result.innerHTML="🔥 Your exam is today!";
+    }else{
+        result.innerHTML="⏳ <strong>"+days+" days</strong> remaining.";
+    }
+    result.classList.remove("hidden");
+}
+
+// Mock score
+function mockScore(){
+    let correct=parseFloat(document.getElementById("correct").value);
+    let wrong=parseFloat(document.getElementById("wrong").value);
+    let correctMarks=parseFloat(document.getElementById("correctMarks").value);
+    let negative=parseFloat(document.getElementById("negativeMarks").value);
+    let result=document.getElementById("mockResult");
+
+    if(isNaN(correct)||isNaN(wrong)||isNaN(correctMarks)||isNaN(negative)){
+        result.innerHTML="⚠️ Please fill all fields.";
+        result.classList.remove("hidden");
+        return;
+    }
+
+    let score=(correct*correctMarks)-(wrong*negative);
+    let attempted=correct+wrong;
+    let accuracy=attempted>0?(correct/attempted)*100:0;
+
+    result.innerHTML="Final Score: <strong>"+score.toFixed(2)+"</strong><br><br>Accuracy: <strong>"+accuracy.toFixed(2)+"%</strong>";
+    result.classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
